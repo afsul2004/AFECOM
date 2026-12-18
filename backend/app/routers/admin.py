@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Request, status, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
 import shutil
 import uuid
 import os
+from app.config import UPLOAD_DIR
 from app.database import get_db
 from app.models import Order, Product, User, Category
 from app.schemas import (
@@ -13,7 +14,6 @@ from app.schemas import (
 from app.dependencies import get_current_admin
 from app.services import order_service
 
-UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 router = APIRouter(prefix="/api/admin", tags=["Admin Portal"])
@@ -157,6 +157,7 @@ def delete_product(
 
 @router.post("/upload-image")
 async def upload_product_image(
+    request: Request,
     file: UploadFile = File(...),
     admin_user: User = Depends(get_current_admin)
 ):
@@ -176,7 +177,8 @@ async def upload_product_image(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to save image file: {str(e)}")
 
-    full_url = f"http://127.0.0.1:8000/uploads/{unique_filename}"
+    base_url = str(request.base_url).rstrip("/")
+    full_url = f"{base_url}/uploads/{unique_filename}"
     return {
         "filename": unique_filename,
         "image_url": full_url,

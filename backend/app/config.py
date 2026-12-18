@@ -1,4 +1,5 @@
 import os
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -11,10 +12,14 @@ else:
     load_dotenv(env_path_parent)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+IS_VERCEL = bool(os.getenv("VERCEL"))
+TMP_DIR = Path(tempfile.gettempdir())
+UPLOAD_DIR = str((TMP_DIR / "uploads") if IS_VERCEL else (BASE_DIR / "uploads"))
 
 def get_database_url() -> str:
-    # Default local self-contained SQLite database
-    default_local_url = f"sqlite:///{(BASE_DIR / 'ecomproff.sqlite3').as_posix()}"
+    # Default local SQLite database (uses system temp dir on Vercel's read-only filesystem)
+    default_db_path = (TMP_DIR / "ecomproff.sqlite3") if IS_VERCEL else (BASE_DIR / "ecomproff.sqlite3")
+    default_local_url = f"sqlite:///{default_db_path.as_posix()}"
     
     # Check if DATABASE_URL environment variable is provided, else fallback to local SQLite
     url = os.getenv("DATABASE_URL", default_local_url)
@@ -29,9 +34,11 @@ def get_database_url() -> str:
         rel_path = url[len("sqlite:///./"):]
         url = f"sqlite:///{(BASE_DIR / rel_path).as_posix()}"
 
-    # Automatically convert standard 'mysql://' to 'mysql+pymysql://' for SQLAlchemy
+    # Automatically convert standard 'mysql://' and 'postgres://' for SQLAlchemy
     if url.startswith("mysql://"):
         url = url.replace("mysql://", "mysql+pymysql://", 1)
+    elif url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
         
     return url
 

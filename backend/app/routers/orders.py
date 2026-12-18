@@ -4,13 +4,13 @@ from typing import List, Optional
 import os
 import shutil
 import uuid
+from app.config import UPLOAD_DIR
 from app.database import get_db
 from app.models import Order, OrderItem, Product, User
 from app.schemas import OrderCreate, OrderOut
 from app.dependencies import get_current_user_optional, get_current_user
 from app.services import order_service
 
-UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 router = APIRouter(prefix="/api/orders", tags=["Orders"])

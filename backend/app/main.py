@@ -3,7 +3,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 import os
 from sqlalchemy.orm import Session
-from app.config import settings
+from app.config import settings, UPLOAD_DIR
 from app.database import Base, engine, SessionLocal, get_db
 from app.routers import auth, categories, products, orders, wishlist, admin
 from app.seeder import seed_database_if_empty
@@ -24,7 +24,6 @@ app = FastAPI(
 )
 
 # Ensure uploads directory exists and mount as static
-UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 

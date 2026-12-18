@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# Environment Secrets
+.env
+.env.local
+.env.*.local
+
+# Build Outputs
+dist/
+build/
+*.egg-info/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Database dumps / temp files
+*.sqlite3
+*.log
+scratch/
+test_e2e_flow.py

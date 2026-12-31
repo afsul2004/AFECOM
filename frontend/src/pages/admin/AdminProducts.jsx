@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import api from "../../api/client";
+import { handleProductImageError } from "../../utils/imageFallback";
 
 const categories = [
   { label: "Mobiles", value: "mobiles" },
@@ -57,7 +58,7 @@ const AdminProducts = () => {
 
   const fetchProducts = async () => {
     try {
-      const res = await api.get("/api/products?limit=100");
+      const res = await api.get("/api/products?limit=500");
       setProducts(res.data);
     } catch (err) {
       console.error("Products error:", err);
@@ -214,7 +215,7 @@ const AdminProducts = () => {
                 {products.map((p) => (
                   <tr key={p.id} style={{ borderBottom: "1px solid var(--border-color)" }}>
                     <td style={{ padding: "0.75rem 1rem" }}>
-                      <img src={p.image_url} alt="" style={{ width: "42px", height: "42px", objectFit: "contain", borderRadius: "6px", backgroundColor: "#f8fafc", padding: "2px" }} />
+                      <img src={p.image_url} alt="" style={{ width: "42px", height: "42px", objectFit: "contain", borderRadius: "6px", backgroundColor: "#f8fafc", padding: "2px" }} onError={handleProductImageError} />
                     </td>
                     <td style={{ padding: "0.75rem 1rem", fontWeight: 700 }}>
                       <Link to={`/product/${p.id}`} style={{ color: "var(--text-main)" }}>

@@ -21,12 +21,15 @@ const categories = [
 
 const brands = ["All Brands", "Apple", "Samsung", "Sony", "Dell", "ASUS", "OnePlus", "WROGN", "U.S. Polo Assn.", "Bose", "LG"];
 
+const PAGE_SIZE = 24;
+
 const ProductsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryParam = searchParams.get("category") || "";
   const featuredParam = searchParams.get("featured") || "";
 
   const [products, setProducts] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
 
   // Filter States
@@ -41,10 +44,25 @@ const ProductsPage = () => {
   }, [categoryParam]);
 
   useEffect(() => {
+    const getFallbackList = () => {
+      let list = [...FALLBACK_PRODUCTS];
+      if (selectedCategory) list = list.filter((p) => p.category_slug === selectedCategory);
+      if (selectedBrand && selectedBrand !== "All Brands") list = list.filter((p) => p.brand.toLowerCase() === selectedBrand.toLowerCase());
+      if (featuredParam) list = list.filter((p) => p.is_featured);
+      list = list.filter((p) => p.price <= maxPrice);
+
+      if (sortBy === "price_asc") list.sort((a, b) => a.price - b.price);
+      else if (sortBy === "price_desc") list.sort((a, b) => b.price - a.price);
+      else if (sortBy === "rating_desc") list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      else list.sort((a, b) => b.id - a.id);
+      return list;
+    };
+
     const fetchFiltered = async () => {
       setLoading(true);
+      setVisibleCount(PAGE_SIZE);
       try {
-        let url = `/api/products?limit=50&offset=0&sort_by=${sortBy}&max_price=${maxPrice}`;
+        let url = `/api/products?limit=500&offset=0&sort_by=${sortBy}&max_price=${maxPrice}`;
         if (selectedCategory) url += `&category=${selectedCategory}`;
         if (selectedBrand && selectedBrand !== "All Brands") url += `&brand=${encodeURIComponent(selectedBrand)}`;
         if (featuredParam) url += `&featured=true`;
@@ -53,34 +71,11 @@ const ProductsPage = () => {
         if (res.data && res.data.length > 0) {
           setProducts(res.data);
         } else {
-          // If backend returns empty array (e.g. fresh unseeded database), fallback to standard catalog
-          let list = [...FALLBACK_PRODUCTS];
-          if (selectedCategory) list = list.filter((p) => p.category_slug === selectedCategory);
-          if (selectedBrand && selectedBrand !== "All Brands") list = list.filter((p) => p.brand.toLowerCase() === selectedBrand.toLowerCase());
-          if (featuredParam) list = list.filter((p) => p.is_featured);
-          list = list.filter((p) => p.price <= maxPrice);
-
-          if (sortBy === "price_asc") list.sort((a, b) => a.price - b.price);
-          else if (sortBy === "price_desc") list.sort((a, b) => b.price - a.price);
-          else if (sortBy === "rating_desc") list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-          else list.sort((a, b) => b.id - a.id);
-
-          setProducts(list);
+          setProducts(getFallbackList());
         }
       } catch (err) {
         console.error("Products query error, using local catalog:", err);
-        let list = [...FALLBACK_PRODUCTS];
-        if (selectedCategory) list = list.filter((p) => p.category_slug === selectedCategory);
-        if (selectedBrand && selectedBrand !== "All Brands") list = list.filter((p) => p.brand.toLowerCase() === selectedBrand.toLowerCase());
-        if (featuredParam) list = list.filter((p) => p.is_featured);
-        list = list.filter((p) => p.price <= maxPrice);
-
-        if (sortBy === "price_asc") list.sort((a, b) => a.price - b.price);
-        else if (sortBy === "price_desc") list.sort((a, b) => b.price - a.price);
-        else if (sortBy === "rating_desc") list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-        else list.sort((a, b) => b.id - a.id);
-
-        setProducts(list);
+        setProducts(getFallbackList());
       } finally {
         setLoading(false);
       }
@@ -118,7 +113,7 @@ const ProductsPage = () => {
         <div>
           <h1 className="products-main-title">Explore Products</h1>
           <p className="products-count-subtitle">
-            Showing {products.length} genuine products with verified warranty
+            Showing {Math.min(visibleCount, products.length)} of {products.length} genuine products with verified warranty
           </p>
         </div>
 
@@ -294,11 +289,24 @@ const ProductsPage = () => {
               </button>
             </div>
           ) : (
-            <div className="product-grid">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
+            <>
+              <div className="product-grid">
+                {products.slice(0, visibleCount).map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+              {visibleCount < products.length && (
+                <div style={{ display: "flex", justifyContent: "center", marginTop: "2rem" }}>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                    className="btn btn-outline btn-lg"
+                  >
+                    Load More Products ({products.length - visibleCount} remaining)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

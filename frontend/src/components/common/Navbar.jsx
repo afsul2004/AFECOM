@@ -16,6 +16,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import api from "../../api/client";
+import { handleProductImageError } from "../../utils/imageFallback";
 
 const categoriesList = [
   { name: "All Products", slug: "" },
@@ -163,7 +164,7 @@ const Navbar = () => {
                       navigate(`/product/${p.id}`);
                     }}
                   >
-                    <img src={p.image_url} alt={p.name} />
+                    <img src={p.image_url} alt={p.name} onError={handleProductImageError} />
                     <div style={{ flex: 1 }}>
                       <p style={{ fontSize: "0.875rem", fontWeight: 600 }}>{p.name}</p>
                       <p style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>

@@ -14,6 +14,7 @@ const SearchResultsPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchResults = async () => {
       if (!query.trim()) {
         setProducts([]);
@@ -24,26 +25,37 @@ const SearchResultsPage = () => {
       try {
         const res = await api.get(`/api/products?search=${encodeURIComponent(query)}`);
         if (res.data && res.data.length > 0) {
-          setProducts(res.data);
+          if (isMounted) setProducts(res.data);
           return;
         }
       } catch (err) {
         console.error("Search remote error:", err);
       }
 
-      // Local search fallback across catalog
-      const q = query.toLowerCase().trim();
-      const matches = FALLBACK_PRODUCTS.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.brand.toLowerCase().includes(q) ||
-          p.category_slug.toLowerCase().includes(q) ||
-          (p.description && p.description.toLowerCase().includes(q))
-      );
-      setProducts(matches);
-      setLoading(false);
+      // Local search fallback across catalog when API fails or returns empty
+      if (isMounted) {
+        const q = query.toLowerCase().trim();
+        const matches = FALLBACK_PRODUCTS.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.brand.toLowerCase().includes(q) ||
+            p.category_slug.toLowerCase().includes(q) ||
+            (p.description && p.description.toLowerCase().includes(q))
+        );
+        setProducts(matches);
+      }
     };
-    fetchResults();
+    const run = async () => {
+      try {
+        await fetchResults();
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+    run();
+    return () => {
+      isMounted = false;
+    };
   }, [query]);
 
   return (

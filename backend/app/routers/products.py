@@ -17,7 +17,7 @@ def list_products(
     max_price: Optional[float] = None,
     sort_by: Optional[str] = Query(None, description="price_asc, price_desc, rating_desc, newest"),
     featured: Optional[bool] = None,
-    limit: int = Query(50, ge=1, le=100),
+    limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db)
 ):

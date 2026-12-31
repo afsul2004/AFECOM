@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Heart, ShoppingCart, Star } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
+import { handleProductImageError } from "../../utils/imageFallback";
 
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
@@ -32,7 +33,7 @@ const ProductCard = ({ product }) => {
       </button>
 
       <Link to={`/product/${product.id}`} className="product-image-container">
-        <img src={product.image_url} alt={product.name} loading="lazy" />
+        <img src={product.image_url} alt={product.name} loading="lazy" onError={handleProductImageError} />
       </Link>
 
       <div className="product-card-body">

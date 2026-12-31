@@ -7,6 +7,7 @@ import LoadingSpinner from "../components/common/LoadingSpinner";
 import ProductCard from "../components/common/ProductCard";
 import api from "../api/client";
 import { FALLBACK_PRODUCTS } from "../data/fallbackProducts";
+import { handleProductImageError } from "../utils/imageFallback";
 
 const ProductDetailPage = () => {
   const { id } = useParams();
@@ -20,33 +21,58 @@ const ProductDetailPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchDetail = async () => {
       setLoading(true);
+      setQuantity(1);
       try {
         const res = await api.get(`/api/products/${id}`);
         if (res.data) {
+          if (!isMounted) return;
           setProduct(res.data);
-          const relRes = await api.get(`/api/products?category=${res.data.category_slug}&limit=4`);
-          const relData = (relRes.data && relRes.data.length > 0)
-            ? relRes.data.filter((p) => p.id !== Number(id))
-            : FALLBACK_PRODUCTS.filter((p) => p.category_slug === res.data.category_slug && p.id !== Number(id)).slice(0, 4);
-          setRelated(relData);
+          try {
+            const relRes = await api.get(`/api/products?category=${res.data.category_slug}&limit=5`);
+            const relData = (relRes.data && relRes.data.length > 0)
+              ? relRes.data.filter((p) => p.id !== Number(id)).slice(0, 4)
+              : FALLBACK_PRODUCTS.filter((p) => p.category_slug === res.data.category_slug && p.id !== Number(id)).slice(0, 4);
+            if (isMounted) setRelated(relData);
+          } catch {
+            if (isMounted) {
+              setRelated(
+                FALLBACK_PRODUCTS.filter((p) => p.category_slug === res.data.category_slug && p.id !== Number(id)).slice(0, 4)
+              );
+            }
+          }
           return;
         }
       } catch (err) {
         console.warn("Product detail remote fetch fallback:", err.message);
       }
 
-      // Fallback from catalog
-      const found = FALLBACK_PRODUCTS.find((p) => p.id === Number(id));
-      if (found) {
-        setProduct(found);
-        setRelated(FALLBACK_PRODUCTS.filter((p) => p.category_slug === found.category_slug && p.id !== Number(id)).slice(0, 4));
+      // Fallback from catalog when API fails or returns empty
+      if (isMounted) {
+        const found = FALLBACK_PRODUCTS.find((p) => p.id === Number(id));
+        setProduct(found || null);
+        setRelated(
+          found
+            ? FALLBACK_PRODUCTS.filter((p) => p.category_slug === found.category_slug && p.id !== Number(id)).slice(0, 4)
+            : []
+        );
+        setLoading(false);
       }
-      setLoading(false);
     };
-    fetchDetail();
+    const run = async () => {
+      try {
+        await fetchDetail();
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+    run();
     window.scrollTo(0, 0);
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   if (loading) return <LoadingSpinner message="Loading product specifications..." />;
@@ -92,6 +118,7 @@ const ProductDetailPage = () => {
             src={product.image_url}
             alt={product.name}
             className="product-detail-main-img"
+            onError={handleProductImageError}
           />
         </div>
 

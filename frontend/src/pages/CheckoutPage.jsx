@@ -20,6 +20,7 @@ import {
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import api, { API_BASE_URL } from "../api/client";
+import { handleProductImageError } from "../utils/imageFallback";
 
 const CheckoutPage = () => {
   const { cart, cartSubtotal, discountTotal, finalTotal, clearCart } = useCart();
@@ -589,7 +590,7 @@ const CheckoutPage = () => {
             {cart.map((item) => (
               <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.85rem" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <img src={item.image_url} alt="" style={{ width: "32px", height: "32px", objectFit: "contain" }} />
+                  <img src={item.image_url} alt="" style={{ width: "32px", height: "32px", objectFit: "contain" }} onError={handleProductImageError} />
                   <span style={{ fontWeight: 600 }}>{item.name.substring(0, 22)}...</span>
                   <span style={{ color: "var(--text-muted)" }}>x{item.quantity}</span>
                 </div>

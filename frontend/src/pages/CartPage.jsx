@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Trash2, ArrowRight, ShoppingBag, ShieldCheck, Sparkles } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { handleProductImageError } from "../utils/imageFallback";
 
 const CartPage = () => {
   const { cart, updateQuantity, removeFromCart, cartSubtotal, discountTotal, finalTotal } = useCart();
@@ -51,7 +52,7 @@ const CartPage = () => {
             <div key={item.id} className="cart-item-card">
               {/* Product Thumbnail */}
               <Link to={`/product/${item.id}`} className="cart-item-thumb">
-                <img src={item.image_url} alt={item.name} />
+                <img src={item.image_url} alt={item.name} onError={handleProductImageError} />
               </Link>
 
               {/* Item Info */}

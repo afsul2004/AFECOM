@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Product image placeholder">
+  <rect width="400" height="400" fill="#f8fafc" />
+  <rect x="16" y="16" width="368" height="368" rx="20" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+  <g transform="translate(140, 125)" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 8L108 32V88L60 112L12 88V32L60 8Z" fill="#f1f5f9" />
+    <path d="M12 32L60 56L108 32" />
+    <path d="M60 56V112" />
+    <path d="M36 20L84 44" stroke="#3b82f6" />
+  </g>
+  <text x="200" y="282" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#64748b">
+    Product Image
+  </text>
+  <text x="200" y="306" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">
+    Preview unavailable
+  </text>
+</svg>
